@@ -85,24 +85,25 @@ The brief asked for retention on one SharePoint library. A retention **policy** 
 | 19:05 | Labels available to the HR Team site (SharePoint REST `GetAvailableTagsForSite`, signed in as Daniel) | **None yet**. Expected: the label policy was 7 minutes old, and publishing to SharePoint can take up to a day |
 | 19:05 | Daniel uploading a test file to HR Team → Documents | **Refused (403)**. Daniel only has **read** access to HR Team (site visitor), so he can't add or label files there |
 | 19:05 | Portal status of both policies | **Enabled (Pending)** |
+| 19:08 | [`scripts/check-retention.ps1`](scripts/check-retention.ps1) (read-only, PowerShell) | Label: `RetentionAction Keep`, 365 days from `CreationAgeInDays`. Retention policy rule: `Keep`, 365 days from `ModificationAgeInDays`. Both policies `Enabled True`, `Mode Enforce`, **`DistributionStatus Pending`**, no distribution errors |
 
 Still to do once the label shows up (as the site owner, since Daniel is read-only):
 1. Upload a dummy file to HR Team → Documents and apply `Lab - Retain 1 year` by hand from the file's details pane.
 2. Set the label as the **default retention label** for the Documents library (Library settings → *Apply label to items in this list or library*).
 3. Edit and then delete the labelled file, and check that the original copies appear in the **Preservation Hold library** and can't be removed.
 
-[`scripts/check-retention.ps1`](scripts/check-retention.ps1) (read-only) reads back the label, both policies with their distribution status, and their rules, for that recheck.
+Rerun `check-retention.ps1` for that recheck: `DistributionStatus` should change from `Pending` to `Success`.
 
 ## Verification
 
 | Check | Result |
 |---|---|
-| Retention label exists, retain only, 1 year from creation, no end action | ✅ Portal, 18:55 |
+| Retention label exists, retain only, 1 year from creation, no end action | ✅ Portal, 18:55; PowerShell 19:08 (`Keep`, 365 days, `CreationAgeInDays`) |
 | Label published to HR Team only | ✅ Label policy details, 18:58 |
-| Retention policy on HR Team only, 1 year from last modified, no deletion | ✅ Policy details, 19:01 |
+| Retention policy on HR Team only, 1 year from last modified, no deletion | ✅ Policy details, 19:01; PowerShell 19:08 (`Keep`, 365 days, `ModificationAgeInDays`) |
 | Nothing set to delete content automatically | ✅ Label: deactivate at end. Policy: do nothing at end |
 | Preservation lock off on both policies | ✅ "No" |
-| Policies distributed to HR Team | ⏳ Enabled (Pending) at 19:05 |
+| Policies distributed to HR Team | ⏳ `DistributionStatus Pending` at 19:05 (portal) and 19:08 (PowerShell), no errors |
 | Label available in the HR Team site | ⏳ Not yet at 19:05 |
 | Label applied by hand to a file | ⏳ Waiting on the label |
 | Library default label | ⏳ Waiting on the label |
