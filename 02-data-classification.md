@@ -1,6 +1,6 @@
 # 02 – Data classification
 
-**Status:** 🟡 Mostly done: custom SIT built and tested ✅; Content explorer and Activity explorer still waiting on OneDrive indexing and the audit log (see Verification)
+**Status:** ✅ Closed: custom SIT built and tested ✅. Content explorer and Activity explorer **never showed the sample files** (see *Final recheck*), because of indexing delay and the audit log from Topic 1
 **Date:** 2026-12-04
 
 ## Concepts
@@ -124,11 +124,25 @@ What this shows:
 | Custom SIT keeps bare IDs at Low | ✅ 3 matches, 65 only |
 | Built-in SITs detect the fake card numbers and SSNs | ✅ (SSNs at Low only, see above) |
 | Content explorer access works | ✅ Opens after adding the Content Explorer role groups |
-| Content explorer shows Daniel's uploaded files | ⏳ **Not yet.** At 13:37 UTC, and again at 14:16 UTC, OneDrive showed **0** items. Microsoft says new content can take hours to days to appear. To be rechecked. |
-| Activity explorer shows activity | ❌ **Not yet.** It shows *"To use this feature, turn on auditing"* and no data, because the unified audit log is still off (Topic 1) |
+| Content explorer shows Daniel's uploaded files | ❌ **Didn't happen before close.** 0 items at 13:37 and 14:16 UTC (portal), and 0 at about 16:20 UTC (PowerShell, see below) |
+| Activity explorer shows activity | ❌ **No.** *"To use this feature, turn on auditing"* in the portal, and `RecordCount: 0` from PowerShell at about 16:20 UTC. The audit log is off (Topic 1) |
 
 ![Content explorer before indexing](screenshots/02-content-explorer-before-index.jpg)
 ![Activity explorer needs audit](screenshots/02-activity-explorer-needs-audit.jpg)
+
+### Final recheck (2026-12-04, about 16:20 UTC)
+The Purview portal was returning HTTP 503 at the time, so I read both explorers from Security & Compliance PowerShell with [`scripts/finish-topics-1-2-4.ps1`](scripts/finish-topics-1-2-4.ps1):
+
+| Check | Result |
+|---|---|
+| `Export-ContentExplorerData`: `Lab - Employee ID`, Credit Card Number, U.S. SSN, each in OneDrive and SharePoint | **0** for all six |
+| `Export-ActivityExplorerData`, last 2 days | `RecordCount: 0` |
+
+**What failed and why:**
+- **Content explorer:** **likely indexing delay, not confirmed.** Daniel uploaded the files around 13:30 UTC, so they'd been there about 3 hours. Microsoft says new content can take hours to days to show up in Content explorer. The SITs themselves are proven to work on these files (see the `Test-DataClassification` results above), so the classifiers aren't the problem.
+- **Activity explorer:** **confirmed dependency.** It reads the unified audit log, which read `False` at 16:35 UTC (Topic 1, step 8).
+
+I'm closing the topic without the explorer results. I'll recheck Content explorer during Topic 5, since DLP uses the same files, and Activity explorer once audit is working (Topic 10).
 
 The Exchange items already in Content explorer (EU passport numbers, full names and others) were already in the tenant before this topic. They aren't from my sample files.
 
@@ -138,12 +152,14 @@ The Exchange items already in Content explorer (EU passport numbers, full names 
 |---|---|---|
 | The first **Create** showed the SIT as created, together with *"Our services aren't available right now"*, but the SIT wasn't in the list | **Confirmed it wasn't saved:** the count stayed at 327 and PowerShell found no custom SIT. Why the service failed is unknown. | Created it again, then checked the count (328) and PowerShell. Don't trust a success page that shows an error at the same time. |
 | Choosing **Word match** after typing the regex replaced my regex with a template | The Word match option fills the box with its own template | Choose Word match **first**, then paste the full regex (with the word-boundary groups) into the box |
-| Content explorer shows 0 OneDrive items after Daniel's upload | **Expected delay, not yet confirmed.** Indexing of new content can take hours to days. | Recheck later |
-| Activity explorer: "turn on auditing", no data | **Confirmed dependency:** Activity explorer reads the unified audit log, which is still off (Topic 1) | Fix audit ingestion first |
+| Content explorer shows 0 OneDrive items after Daniel's upload | **Likely indexing delay, not confirmed.** Still 0 about 3 hours after upload, in both the portal and `Export-ContentExplorerData`. | Recheck in Topic 5 |
+| Activity explorer: "turn on auditing", no data | **Confirmed dependency:** Activity explorer reads the unified audit log, which was still off at close (Topic 1, step 8) | Fix audit ingestion first (Topic 10) |
+| Purview portal returned HTTP 503 during the final recheck | Microsoft-side outage | `Export-ContentExplorerData` and `Export-ActivityExplorerData` give the same data from PowerShell |
 | Fake SSNs only reached Low confidence | **Unknown.** Not investigated. | Note it for DLP rule design in Topic 5 |
 
 ## Takeaways
 - Build custom SITs with **two patterns**: a strict one (regex + keywords nearby) at High, and a loose one (regex only) at Low. Then let policies choose the level. The bin-label control file proves why.
 - Test SITs against **both** positive and negative samples before any policy uses them. `Test-DataClassification` does a whole folder in one run.
 - Check that the object really exists after a portal error. Here the portal showed "created" for a SIT that didn't exist.
+- Both explorers can be read from PowerShell (`Export-ContentExplorerData`, `Export-ActivityExplorerData`), which helps when the portal is down.
 - Content explorer has its own role groups, and Activity explorer depends on the audit log. Both can look "empty" for reasons unrelated to classification.

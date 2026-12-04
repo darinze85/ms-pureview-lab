@@ -1,6 +1,6 @@
 # 01 – Portal, roles and audit
 
-**Status:** 🟡 In progress: roles done; unified audit log **turned on at the fourth attempt** (see 4d). First search still to rerun
+**Status:** ✅ Closed, with one open failure: roles done; the unified audit log turned on at 14:43 UTC but **read `False` again at 16:35 UTC**, so no audit search has succeeded yet (see 8). Carried forward to Topic 10 (Audit investigations)
 **Date:** 2026-12-04
 
 ## Concepts
@@ -144,15 +144,33 @@ Audit Reader works as intended, but *My permissions* showed three role groups I 
 
 This is the same lesson as step 3, from the other side: **check My permissions before you assume someone has only what you gave them in Purview.** I haven't removed the roles, because they may still be needed for the other lab repos.
 
+### 8. Final retry, and audit turned itself off again
+Before moving on to Topic 5, I retried the audit search at about 16:18 UTC. The Purview portal was returning HTTP 503 (*"Our services aren't available right now"*) on every page, so I used `Search-UnifiedAuditLog` in Exchange Online PowerShell ([`scripts/finish-topics-1-2-4.ps1`](scripts/finish-topics-1-2-4.ps1)), and then again over a shorter range ([`scripts/finish-topic4-retry.ps1`](scripts/finish-topic4-retry.ps1)):
+
+| Time (UTC) | Check | Result |
+|---|---|---|
+| ~16:18 | `Search-UnifiedAuditLog`, last 2 days | ❌ *"Failed to process request via Sync Search mode … BadRequest"*, 0 records |
+| ~16:35 | `Search-UnifiedAuditLog`, last 3 hours | ❌ Same error, 0 records |
+| ~16:35 | `Get-AdminAuditLogConfig` | **`UnifiedAuditLogIngestionEnabled : False`** |
+| ~16:37 | Purview Audit page (portal back up) | *"Sorry, we're having trouble figuring out if activity is being recorded"*; the search list shows *"Failed to load data"* |
+
+So the setting that read `True` at 14:43 UTC read `False` again two hours later. **I didn't change it**: nothing in this lab sets it to `False`, and none of the scripts run in between touch it. **Why it went back is unknown.** My guess is that the same backend problem behind the "dehydrated" error (see 4b) left the change half-applied, but that isn't confirmed.
+
+**What failed and why, in short:**
+- **Audit search:** failed every time, through both the portal and PowerShell. The confirmed reason at 16:35 UTC is that ingestion was off. Why it turned off is unknown.
+- **Daniel's audit search:** not tested, for the same reason. His access was otherwise tested in step 7.
+
+I'm closing this topic here rather than waiting. Topic 10 (Audit investigations) needs a working audit log anyway, so the plan is: re-run [`scripts/enable-audit.ps1`](scripts/enable-audit.ps1), check the value over a few hours, and open a Microsoft support request if it reverts again.
+
 ## Verification
 
 | Check | Result |
 |---|---|
 | Daniel is in Audit Reader | ✅ Shown on the role group's Members tab |
 | Admin access comes from Entra role mapping | ✅ My permissions shows "Mapped from Entra ID = Yes" |
-| Audit recording turned on | ✅ **`True` at 14:43 UTC** (fourth attempt, 14:27 UTC; see 4d). Earlier: still `False` at 13:49 UTC after three attempts, and `false` at 14:15 UTC. The portal's Audit page hadn't caught up yet at 14:45 UTC |
-| First audit search returns results | ⚠️ **Not verified yet**: the search returned an error (see below) |
-| Daniel can open Audit but can't turn it on | ✅ Signed in as Daniel: the Audit Search page loads with the same "trouble figuring out" message, but **no Start recording button** (the admin sees one). The search form is disabled because audit is off, so an actual search is still untested |
+| Audit recording turned on | ❌ **Didn't stay on.** `True` at 14:43 UTC (fourth attempt, 14:27 UTC; see 4d), but **`False` again at 16:35 UTC** (see 8). Earlier: `False` at 13:49 and 14:15 UTC. The portal's Audit page never showed a working state |
+| First audit search returns results | ❌ **Failed.** Portal search (first try) and `Search-UnifiedAuditLog` (16:18 and 16:35 UTC) all errored with 0 records (see 8) |
+| Daniel can open Audit but can't turn it on | ✅ Signed in as Daniel: the Audit Search page loads with the same "trouble figuring out" message, but **no Start recording button** (the admin sees one). The search form is disabled because audit is off, so an actual search is **untested** (carried to Topic 10) |
 | Daniel can't manage sensitivity labels | ✅ Opening Sensitivity labels gives *"Looks like you don't have the right permissions to view this page"* |
 | Daniel's Purview access is least privilege | ❌ **No.** *My permissions* shows Audit Reader (direct, as assigned) **plus** Compliance Manager Administrators, Data Security AI Admins and Data Security AI Viewers, all **Mapped from Entra ID** (see 7) |
 
@@ -166,11 +184,14 @@ This is the same lesson as step 3, from the other side: **check My permissions b
 | `Set-AdminAuditLogConfig` failed with `InvalidOperationInDehydratedContextException`, although `Get-OrganizationConfig` showed `IsDehydrated : False` | **Unresolved.** At first this looked like propagation delay, but it still failed 40 minutes later, and `Enable-OrganizationCustomization` itself replies that the organization is *already* enabled. The tenant's backend state was inconsistent. The root cause is on Microsoft's side and isn't confirmed. | **Resolved by waiting:** the same command succeeded at 14:27 UTC, about 1 h 20 min after the first attempt, and the setting read `True` at 14:43 UTC (see 4d). If it still fails after several hours, open a Microsoft 365 admin center support request and quote both error messages |
 | Portal's **Start recording** removed the button and enabled search, but auditing stayed off | **Confirmed** from the browser network log: the button's API call returned HTTP 500 with the dehydrated error, and the setup call returned 500 with "already enabled". The portal didn't show either error. | Don't trust the button disappearing. Check `Get-AdminAuditLogConfig`, or the browser's network log |
 | Daniel had Purview role groups I never assigned (Compliance Manager Administrators, Data Security AI Admins/Viewers) | **Confirmed:** Daniel holds 10 directly assigned Entra admin roles from earlier labs, and Entra roles are mapped into Purview role groups | Remove the roles Daniel doesn't need in Entra (pending a decision), then recheck My permissions |
-| First audit search failed: "Error with the inputs provided…" | **Unresolved.** My inputs were only a 2-day date range, with no IP or site filters. A likely explanation is that the search ran minutes after auditing was turned on, before the backend had caught up. Not confirmed. | Retry later (see Verification). I'll update this row with the actual result. |
+| First audit search failed: "Error with the inputs provided…"; later `Search-UnifiedAuditLog` failed with *"Failed to process request via Sync Search mode … BadRequest"* | **Partly confirmed.** At 16:35 UTC ingestion read `False`, which on its own explains the failure. My inputs were only a date range, with no IP or site filters. | Get ingestion to stay `True`, then search again (Topic 10) |
+| `UnifiedAuditLogIngestionEnabled` went from `True` (14:43 UTC) back to `False` (16:35 UTC) without any change from me | **Unknown.** Possibly the same backend state as the dehydrated error. Not confirmed. | Re-run `enable-audit.ps1` and check it over several hours. If it reverts again, open a Microsoft 365 support request with the timestamps above |
+| Purview portal returned HTTP 503 on every page at 16:16 UTC | Microsoft-side outage. It was back by about 16:30 UTC | Used PowerShell for the same checks |
 
 ## Takeaways
 - Use Purview role groups for least privilege. An Entra role like Compliance Administrator grants far more than "read the audit log".
 - Entra admin roles show up in Purview as *mapped* role groups, so to see where someone's access really comes from, check the **My permissions** tab.
 - Don't assume auditing is on in a new tenant: check it first, because audit data from before it was turned on can't be recovered.
 - Turning on audit in a new tenant can trigger a one-time organization setup, and searches may fail or come back empty until it has finished.
+- Read the audit setting more than once. Here it read `True` and then went back to `False` two hours later, with no change from me.
 - When a portal button "works" but nothing changes, the browser's network log shows the real API response. Here it showed two hidden HTTP 500 errors.

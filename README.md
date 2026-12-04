@@ -8,10 +8,10 @@ Each topic file follows the same structure: **Concepts → Configuration → Ver
 
 | # | Topic | Status |
 |---|---|---|
-| 1 | [Portal, roles and audit](01-portal-roles-audit.md) | 🟡 In progress: roles done; audit log turned on after a tenant-side error cleared; first search to rerun |
-| 2 | [Data classification](02-data-classification.md) | 🟡 Mostly done: custom SIT built and tested; explorers waiting on indexing and audit |
+| 1 | [Portal, roles and audit](01-portal-roles-audit.md) | ✅ Closed: roles done. ❌ Audit log turned on, then went back off on its own, so no search succeeded (carried to Topic 10) |
+| 2 | [Data classification](02-data-classification.md) | ✅ Closed: custom SIT built and tested. ❌ Explorers showed no sample files (indexing delay and audit off) |
 | 3 | [Sensitivity labels](03-sensitivity-labels.md) | ✅ Labels published to a pilot group and tested in Word on the web (downgrade prompt open item) |
-| 4 | [Container labels and auto-labeling](04-container-labels-auto-labeling.md) | 🟡 In progress: container labels on, site label published; auto-labeling simulation waiting on audit propagation |
+| 4 | [Container labels and auto-labeling](04-container-labels-auto-labeling.md) | ✅ Closed: site label applied to a group (guests blocked), auto-labeling policy in simulation. ❌ SharePoint side and simulation results not seen before close |
 | 5 | DLP for Exchange, SharePoint and OneDrive | Planned |
 | 6 | Endpoint DLP | Planned |
 | 7 | DLP alerts and investigation | Planned |
@@ -45,6 +45,7 @@ Not used: Teams DLP and Teams retention (the license has no Teams), and anything
 - Sensitivity labels: modern label groups, content marking, encryption with org-wide Co-Author rights, label priority, pilot-scoped publishing policy
 - Container (site and group) labels: turning on `EnableMIPLabels` with Microsoft Graph PowerShell, label sync, privacy, guest access and external-sharing controls
 - Service-side auto-labeling in simulation mode, scoped to one site and one OneDrive, using a custom SIT
+- Working around a portal outage in PowerShell: `Search-UnifiedAuditLog`, `Export-ContentExplorerData`, `Export-ActivityExplorerData`, `New-AutoSensitivityLabelPolicy`, `Set-UnifiedGroup -SensitivityLabelId`
 - Testing classifiers in bulk with `Test-DataClassification` (Security & Compliance PowerShell), with positive and negative control files
 
 *(This list grows as topics are completed.)*
