@@ -13,8 +13,8 @@ Each topic file follows the same structure: **Concepts → Configuration → Ver
 | 3 | [Sensitivity labels](03-sensitivity-labels.md) | ✅ Labels published to a pilot group and tested in Word on the web (downgrade prompt open item) |
 | 4 | [Container labels and auto-labeling](04-container-labels-auto-labeling.md) | ✅ Closed: site label applied to a group (guests blocked), auto-labeling policy in simulation. ❌ SharePoint side and simulation results not seen before close |
 | 5 | [DLP for Exchange, SharePoint and OneDrive](05-dlp-exchange-sharepoint-onedrive.md) | ✅ Simulated, then enforced: external email with card numbers blocked, OneDrive policy tip and override with justification. ❌ Email override not verified (no Outlook policy tip) |
-| 6 | Endpoint DLP | Planned |
-| 7 | DLP alerts and investigation | Planned |
+| 6 | Endpoint DLP | Skipped for now (will come back to it) |
+| 7 | [DLP alerts and investigation](07-dlp-alerts-investigation.md) | ✅ Closed: false positive (published test card numbers) tuned with a custom SIT exception, verified before/after with a regression check. ❌ No alert to triage (audit log kept turning off) |
 | 8 | Retention labels and policies | Planned |
 | 9 | Records management | Planned |
 | 10 | Audit investigations | Planned |
@@ -47,6 +47,7 @@ Not used: Teams DLP and Teams retention (the license has no Teams), and anything
 - Service-side auto-labeling in simulation mode, scoped to one site and one OneDrive, using a custom SIT
 - Working around a portal outage in PowerShell: `Search-UnifiedAuditLog`, `Export-ContentExplorerData`, `Export-ActivityExplorerData`, `New-AutoSensitivityLabelPolicy`, `Set-UnifiedGroup -SensitivityLabelId`
 - DLP for Exchange, SharePoint and OneDrive: scoped with sender/sharer group conditions, simulation with notifications, then enforcement with block, policy tips and override with business justification (`New-DlpCompliancePolicy`, `New-DlpComplianceRule`, `Set-DlpCompliancePolicy`)
+- DLP tuning: false-positive analysis, a keyword-list SIT uploaded as a rule package (`New-DlpSensitiveInformationTypeRulePackage`), SIT exceptions on a DLP rule, before/after and regression testing
 - Testing classifiers in bulk with `Test-DataClassification` (Security & Compliance PowerShell), with positive and negative control files
 
 *(This list grows as topics are completed.)*
@@ -55,7 +56,7 @@ Not used: Teams DLP and Teams retention (the license has no Teams), and anything
 - `NN-topic.md`: one write-up per topic
 - [`sample-data/`](sample-data/): made-up test documents (fake card numbers, fake SSNs, fake employee IDs). No real data.
 - `screenshots/`: portal screenshots, with tenant identifiers removed
-- `scripts/`: helper scripts, including [`scrub-check.sh`](scripts/scrub-check.sh), which blocks tenant identifiers from being committed
+- `scripts/`: helper scripts, including [`scrub-check.sh`](scripts/scrub-check.sh), which blocks tenant identifiers and personal details from being committed (text files, and screenshots via macOS text recognition)
 
 ## Notes
 - All sample data is invented. Fake card numbers pass a Luhn check only so that Purview's classifiers detect them.

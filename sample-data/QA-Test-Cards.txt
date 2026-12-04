@@ -1,0 +1,7 @@
+QA TEST CARDS - payment sandbox only. These are the payment providers' published test card numbers. They are not real cards and cannot be charged.
+Visa test credit card 4111 1111 1111 1111 - expiry 12/30
+Visa test credit card 4012 8888 8888 1881 - expiry 12/30
+Mastercard test credit card 5555 5555 5555 4444 - expiry 12/30
+Mastercard test credit card 5105 1051 0510 5100 - expiry 12/30
+American Express test credit card 3782 822463 10005 - expiry 12/30
+Discover test credit card 6011 1111 1111 1117 - expiry 12/30

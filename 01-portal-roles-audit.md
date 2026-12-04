@@ -162,6 +162,16 @@ So the setting that read `True` at 14:43 UTC read `False` again two hours later.
 
 I'm closing this topic here rather than waiting. Topic 10 (Audit investigations) needs a working audit log anyway, so the plan is: re-run [`scripts/enable-audit.ps1`](scripts/enable-audit.ps1), check the value over a few hours, and open a Microsoft support request if it reverts again.
 
+### 9. Later readings (Topic 7)
+| Time (UTC) | `UnifiedAuditLogIngestionEnabled` | Note |
+|---|---|---|
+| 18:09 | True | Nothing changed by me since 16:35 (False) |
+| 18:25 | False | |
+| 18:27 | False | `Set-AdminAuditLogConfig … $true` said *"no settings … have been modified"* |
+| 18:33 | False | Same again |
+
+Setting it reports "already on" while reading it reports "off". See [Topic 7](07-dlp-alerts-investigation.md); still carried to Topic 10.
+
 ## Verification
 
 | Check | Result |
