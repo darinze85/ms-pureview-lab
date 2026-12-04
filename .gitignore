@@ -1,0 +1,4 @@
+.DS_Store
+*.csv
+private/
+screenshots/raw/

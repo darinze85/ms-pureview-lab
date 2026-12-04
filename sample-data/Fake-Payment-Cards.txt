@@ -1,0 +1,7 @@
+FAKE DATA - Customer payment card list (lab sample)
+All values below are made up for a Microsoft Purview lab.
+Avery Quill - Visa/Mastercard credit card number 4111 6209 6654 2873 - expiry 01/29
+Jordan Pell - Visa/Mastercard credit card number 5454 0722 9710 2823 - expiry 02/29
+Casey Marlowe - Visa/Mastercard credit card number 4012 2512 3937 0452 - expiry 03/29
+Riley Okonkwo - Visa/Mastercard credit card number 4012 0528 5596 6544 - expiry 04/29
+Morgan Vance - Visa/Mastercard credit card number 4012 2598 7471 7424 - expiry 05/29

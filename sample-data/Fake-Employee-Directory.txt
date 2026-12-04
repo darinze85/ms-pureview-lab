@@ -1,0 +1,8 @@
+FAKE DATA - Internal employee directory (lab sample)
+All names and employee IDs below are made up for a Microsoft Purview lab.
+Avery Quill - Finance - Employee ID: EMP-340474 - badge active
+Jordan Pell - HR - Employee ID: EMP-567501 - badge active
+Casey Marlowe - IT - Employee ID: EMP-567241 - badge active
+Riley Okonkwo - Sales - Employee ID: EMP-486503 - badge active
+Morgan Vance - Legal - Employee ID: EMP-703464 - badge active
+Taylor Brandt - Facilities - Employee ID: EMP-382942 - badge active

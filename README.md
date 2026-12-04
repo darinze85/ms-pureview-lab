@@ -1,0 +1,62 @@
+# Microsoft Purview Lab
+
+A hands-on Microsoft Purview lab built in a Microsoft 365 E5 trial tenant. It covers data classification, sensitivity labels, DLP, retention, records, audit, eDiscovery, insider risk, DSPM, Compliance Manager and PowerShell reporting. It's a companion to my `intune-endpoint-lab` and `entra-identity-lab` repos.
+
+Each topic file follows the same structure: **Concepts → Configuration → Verification → Troubleshooting → Takeaways**. They include what broke and how it was fixed. Anything that was built but not yet verified is marked that way.
+
+## Status
+
+| # | Topic | Status |
+|---|---|---|
+| 1 | [Portal, roles and audit](01-portal-roles-audit.md) | 🟡 In progress: roles done; audit log turned on after a tenant-side error cleared; first search to rerun |
+| 2 | [Data classification](02-data-classification.md) | 🟡 Mostly done: custom SIT built and tested; explorers waiting on indexing and audit |
+| 3 | [Sensitivity labels](03-sensitivity-labels.md) | ✅ Labels published to a pilot group and tested in Word on the web (downgrade prompt open item) |
+| 4 | [Container labels and auto-labeling](04-container-labels-auto-labeling.md) | 🟡 In progress: container labels on, site label published; auto-labeling simulation waiting on audit propagation |
+| 5 | DLP for Exchange, SharePoint and OneDrive | Planned |
+| 6 | Endpoint DLP | Planned |
+| 7 | DLP alerts and investigation | Planned |
+| 8 | Retention labels and policies | Planned |
+| 9 | Records management | Planned |
+| 10 | Audit investigations | Planned |
+| 11 | eDiscovery | Planned |
+| 12 | Insider Risk Management | Planned |
+| 13 | DSPM and AI data protection | Planned |
+| 14 | Compliance Manager | Planned |
+| 15 | PowerShell reporting | Planned |
+
+## Environment
+
+| Item | Details |
+|---|---|
+| Tenant | Personal Microsoft 365 lab tenant, custom domain `blanny.us` |
+| Licensing | Microsoft 365 E5 (no Teams) trial |
+| Admin | Dedicated lab admin account (`<admin UPN>`), with a break-glass account excluded from Conditional Access |
+| Test user | `daniel@blanny.us` (standard user) |
+| Devices | Windows 11 Hyper-V VM (`LAB-19995`), Autopilot-deployed, Intune-enrolled, onboarded to Defender for Endpoint |
+| Admin workstation | macOS, PowerShell 7 (`pwsh`) |
+| Portals | purview.microsoft.com, security.microsoft.com, Entra, Intune |
+
+Not used: Teams DLP and Teams retention (the license has no Teams), and anything that needs Azure pay-as-you-go billing.
+
+## Skills demonstrated
+- Purview RBAC: role groups vs Entra roles, least-privilege assignment
+- Unified audit log: checking the real state with Exchange Online PowerShell when the portal is unclear
+- Custom sensitive information types: regex with word boundaries, keyword-list supporting evidence, and High/Low confidence patterns
+- Sensitivity labels: modern label groups, content marking, encryption with org-wide Co-Author rights, label priority, pilot-scoped publishing policy
+- Container (site and group) labels: turning on `EnableMIPLabels` with Microsoft Graph PowerShell, label sync, privacy, guest access and external-sharing controls
+- Service-side auto-labeling in simulation mode, scoped to one site and one OneDrive, using a custom SIT
+- Testing classifiers in bulk with `Test-DataClassification` (Security & Compliance PowerShell), with positive and negative control files
+
+*(This list grows as topics are completed.)*
+
+## Repo layout
+- `NN-topic.md`: one write-up per topic
+- [`sample-data/`](sample-data/): made-up test documents (fake card numbers, fake SSNs, fake employee IDs). No real data.
+- `screenshots/`: portal screenshots, with tenant identifiers removed
+- `scripts/`: helper scripts, including [`scrub-check.sh`](scripts/scrub-check.sh), which blocks tenant identifiers from being committed
+
+## Notes
+- All sample data is invented. Fake card numbers pass a Luhn check only so that Purview's classifiers detect them.
+- Tenant name, the default Microsoft-issued tenant domain, admin UPN, and tenant/object IDs are left out on purpose.
+- Auto-labeling, DLP and retention are run in **simulation mode first**, before enforcement.
+- Endpoint DLP testing is done only on the lab VM.

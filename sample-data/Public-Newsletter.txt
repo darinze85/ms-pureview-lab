@@ -1,0 +1,3 @@
+Company newsletter (no sensitive data - control file)
+Welcome to the December edition. The cafeteria menu changes on Monday.
+Reminder: the office closes early on Friday.

@@ -1,0 +1,6 @@
+Warehouse order numbers (control file for DLP tuning)
+These are 16-digit order numbers, not card numbers. Some may pass a Luhn check by chance.
+Order 7700373197686339
+Order 7700538614083167
+Order 7700008699346731
+Order 7700653268086174

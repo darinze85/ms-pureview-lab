@@ -1,0 +1,4 @@
+Warehouse bin labels (control file - no employee context)
+Bin EMP-971753 shelf 1
+Bin EMP-452472 shelf 2
+Bin EMP-663803 shelf 3

@@ -1,0 +1,7 @@
+FAKE DATA - HR employee records (lab sample)
+All values below are made up for a Microsoft Purview lab.
+Avery Quill - Social Security Number (SSN): 897-88-3720 - DOB 1990-01-10
+Jordan Pell - Social Security Number (SSN): 889-46-8873 - DOB 1990-02-11
+Casey Marlowe - Social Security Number (SSN): 808-20-2663 - DOB 1990-03-12
+Riley Okonkwo - Social Security Number (SSN): 866-58-8052 - DOB 1990-04-13
+Morgan Vance - Social Security Number (SSN): 858-69-8733 - DOB 1990-05-14
