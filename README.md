@@ -15,7 +15,7 @@ Each topic file follows the same structure: **Concepts → Configuration → Ver
 | 5 | [DLP for Exchange, SharePoint and OneDrive](05-dlp-exchange-sharepoint-onedrive.md) | ✅ Simulated, then enforced: external email with card numbers blocked, OneDrive policy tip and override with justification. ❌ Email override not verified (no Outlook policy tip) |
 | 6 | Endpoint DLP | Skipped for now (will come back to it) |
 | 7 | [DLP alerts and investigation](07-dlp-alerts-investigation.md) | ✅ Closed: false positive (published test card numbers) tuned with a custom SIT exception, verified before/after with a regression check. ❌ No alert to triage (audit log kept turning off) |
-| 8 | Retention labels and policies | Planned |
+| 8 | [Retention labels and policies](08-retention-labels-policies.md) | 🟡 Retention label, label policy and retention policy (HR Team, retain only, no deletion) created. ⏳ Applying the label by hand is waiting on distribution |
 | 9 | Records management | Planned |
 | 10 | Audit investigations | Planned |
 | 11 | eDiscovery | Planned |
@@ -48,6 +48,7 @@ Not used: Teams DLP and Teams retention (the license has no Teams), and anything
 - Working around a portal outage in PowerShell: `Search-UnifiedAuditLog`, `Export-ContentExplorerData`, `Export-ActivityExplorerData`, `New-AutoSensitivityLabelPolicy`, `Set-UnifiedGroup -SensitivityLabelId`
 - DLP for Exchange, SharePoint and OneDrive: scoped with sender/sharer group conditions, simulation with notifications, then enforcement with block, policy tips and override with business justification (`New-DlpCompliancePolicy`, `New-DlpComplianceRule`, `Set-DlpCompliancePolicy`)
 - DLP tuning: false-positive analysis, a keyword-list SIT uploaded as a rule package (`New-DlpSensitiveInformationTypeRulePackage`), SIT exceptions on a DLP rule, before/after and regression testing
+- Retention: retention labels vs retention policies, label publishing to a Microsoft 365 group, retain-only settings with no automatic deletion, preservation lock, and planning around scheduled (not instant) retention
 - Testing classifiers in bulk with `Test-DataClassification` (Security & Compliance PowerShell), with positive and negative control files
 
 *(This list grows as topics are completed.)*
