@@ -19,7 +19,7 @@ Each topic file follows the same structure: **Concepts → Configuration → Ver
 | 9 | [Records management](09-records-management.md) | 🟡 Record label (not regulatory, 1 day, disposition review) created and published to HR Team. ⏳ Labelling a file and the disposition review are waiting on distribution |
 | 10 | Audit investigations | Planned |
 | 11 | [eDiscovery](11-ediscovery.md) | 🟡 Case, custodian, hold, KQL search (28 items) and export done; hold removal at cleanup |
-| 12 | Insider Risk Management | Planned |
+| 12 | [Insider Risk Management](12-insider-risk-management.md) | 🟡 Data leaks policy scoped to the test user, pseudonymized, scoring started; signals waiting on audit |
 | 13 | DSPM and AI data protection | Planned |
 | 14 | Compliance Manager | Planned |
 | 15 | PowerShell reporting | Planned |
@@ -51,6 +51,7 @@ Not used: Teams DLP and Teams retention (the license has no Teams), and anything
 - Retention: retention labels vs retention policies, label publishing to a Microsoft 365 group, retain-only settings with no automatic deletion, preservation lock, and planning around scheduled (not instant) retention
 - Records management: file plan, record vs regulatory record, staged disposition review with proof of disposition, and designing records so a tenant can still be cleaned up
 - eDiscovery: case, custodian data sources, in-place hold, KQL search with statistics and unindexed items, export with item report, and the 2025 search-only PowerShell session (`New-ComplianceCase`, `New-CaseHoldPolicy`, `New-ComplianceSearch`)
+- Insider Risk Management: role groups, pseudonymization, tenant-level policy indicators, a Data leaks policy scoped to one user with priority content and sequence detection, and manual activity scoring
 - Testing classifiers in bulk with `Test-DataClassification` (Security & Compliance PowerShell), with positive and negative control files
 
 *(This list grows as topics are completed.)*
