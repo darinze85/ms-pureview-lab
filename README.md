@@ -18,7 +18,7 @@ Each topic file follows the same structure: **Concepts → Configuration → Ver
 | 8 | [Retention labels and policies](08-retention-labels-policies.md) | 🟡 Retention label, label policy and retention policy (HR Team, retain only, no deletion) created. ⏳ Applying the label by hand is waiting on distribution |
 | 9 | [Records management](09-records-management.md) | 🟡 Record label (not regulatory, 1 day, disposition review) created and published to HR Team. ⏳ Labelling a file and the disposition review are waiting on distribution |
 | 10 | Audit investigations | Planned |
-| 11 | eDiscovery | Planned |
+| 11 | [eDiscovery](11-ediscovery.md) | 🟡 Case, custodian, hold, KQL search (28 items) and export done; hold removal at cleanup |
 | 12 | Insider Risk Management | Planned |
 | 13 | DSPM and AI data protection | Planned |
 | 14 | Compliance Manager | Planned |
@@ -50,6 +50,7 @@ Not used: Teams DLP and Teams retention (the license has no Teams), and anything
 - DLP tuning: false-positive analysis, a keyword-list SIT uploaded as a rule package (`New-DlpSensitiveInformationTypeRulePackage`), SIT exceptions on a DLP rule, before/after and regression testing
 - Retention: retention labels vs retention policies, label publishing to a Microsoft 365 group, retain-only settings with no automatic deletion, preservation lock, and planning around scheduled (not instant) retention
 - Records management: file plan, record vs regulatory record, staged disposition review with proof of disposition, and designing records so a tenant can still be cleaned up
+- eDiscovery: case, custodian data sources, in-place hold, KQL search with statistics and unindexed items, export with item report, and the 2025 search-only PowerShell session (`New-ComplianceCase`, `New-CaseHoldPolicy`, `New-ComplianceSearch`)
 - Testing classifiers in bulk with `Test-DataClassification` (Security & Compliance PowerShell), with positive and negative control files
 
 *(This list grows as topics are completed.)*

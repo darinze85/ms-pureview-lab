@@ -169,6 +169,7 @@ I'm closing this topic here rather than waiting. Topic 10 (Audit investigations)
 | 18:25 | False | |
 | 18:27 | False | `Set-AdminAuditLogConfig … $true` said *"no settings … have been modified"* |
 | 18:33 | False | Same again |
+| 19:23 | True | Before Topic 10, read-only check (`check-audit-config.ps1`). Nothing changed by me since 18:33. `AdminAuditLogEnabled` True, `IsDehydrated` False |
 
 Setting it reports "already on" while reading it reports "off". See [Topic 7](07-dlp-alerts-investigation.md); still carried to Topic 10.
 
