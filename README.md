@@ -21,7 +21,7 @@ Each topic file follows the same structure: **Concepts → Configuration → Ver
 | 11 | [eDiscovery](11-ediscovery.md) | 🟡 Case, custodian, hold, KQL search (28 items) and export done; hold removal at cleanup |
 | 12 | [Insider Risk Management](12-insider-risk-management.md) | 🟡 Data leaks policy scoped to the test user, pseudonymized, scoring started; signals waiting on audit |
 | 13 | [DSPM and AI data protection](13-dspm-ai-data-protection.md) | 🟡 Reports and all 13 recommendations reviewed, license gaps recorded; oversharing assessment on HR Team running |
-| 14 | Compliance Manager | Planned |
+| 14 | [Compliance Manager](14-compliance-manager.md) | ✅ PCI DSS v4.0 assessment from a template, score reviewed, one action recorded as alternative implementation |
 | 15 | PowerShell reporting | Planned |
 
 ## Environment
@@ -53,6 +53,7 @@ Not used: Teams DLP and Teams retention (the license has no Teams), and anything
 - eDiscovery: case, custodian data sources, in-place hold, KQL search with statistics and unindexed items, export with item report, and the 2025 search-only PowerShell session (`New-ComplianceCase`, `New-CaseHoldPolicy`, `New-ComplianceSearch`)
 - Insider Risk Management: role groups, pseudonymization, tenant-level policy indicators, a Data leaks policy scoped to one user with priority content and sequence detection, and manual activity scoring
 - Data Security Posture Management (unified DSPM and DSPM for AI): posture metrics, objectives, remediation actions, licensing and pay-as-you-go gaps, and a scoped oversharing data risk assessment
+- Compliance Manager: assessments from regulation templates (PCI DSS v4.0), how the score is built, and recording improvement actions with honest implementation and test status
 - Testing classifiers in bulk with `Test-DataClassification` (Security & Compliance PowerShell), with positive and negative control files
 
 *(This list grows as topics are completed.)*
