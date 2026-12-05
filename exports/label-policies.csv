@@ -1,0 +1,4 @@
+"Name","Priority","Labels","Groups","Exchange","Mode","DistributionStatus","WhenCreatedUTC"
+"Global sensitivity label policy","0","Confidential/Trusted People; General/All Employees (unrestricted); Personal; Public; Highly Confidential/Specified People; Confidential/Anyone (unrestricted); Confidential/All Employees; Highly Confidential/All Employees; Confidential; General; General/Anyone (unrestricted); Highly Confidential","","All","Enforce","Pending","11/14/2026 11:17:32 PM"
+"Lab Label Policy - Pilot","1","Lab Internal; Lab Confidential; Lab Confidential/Guests Blocked; Lab Confidential/Standard","PV-Label-Pilot","","Enforce","Pending","12/4/2026 2:05:08 PM"
+"Lab Site Label Policy","2","Lab Site - Internal Only","PV-Label-Pilot","Danny Arinze (Admin)","Enforce","Pending","12/4/2026 2:33:44 PM"

@@ -1,0 +1,6 @@
+"Priority","Name","Mode","Enabled","Workload","Exchange","ExchangeSenderMemberOf","SharePoint","OneDrive","Teams","Endpoint","DistributionStatus","WhenCreatedUTC"
+"0","Default DLP policy - Protect sensitive M365 Copilot interactions","TestWithNotifications","True","Exchange, SharePoint, OneDriveForBusiness, Applications","","","","","","","Pending","11/14/2026 11:15:48 PM"
+"1","Default Office 365 DLP policy","Enable","True","Exchange, SharePoint, OneDriveForBusiness","All","","All","All","","","Pending","11/14/2026 11:15:50 PM"
+"2","Default policy for Teams","Enable","True","Exchange, SharePoint, OneDriveForBusiness, Teams","","","","","All","","Pending","11/14/2026 11:16:07 PM"
+"3","Default policy for devices","Enable","True","Exchange, SharePoint, OneDriveForBusiness, EndpointDevices","","","","","","All","Pending","11/14/2026 11:16:11 PM"
+"4","Lab DLP - Payment cards","Enable","True","Exchange, SharePoint, OneDriveForBusiness","All","PV-Label-Pilot","HR Team","All","","","Pending","12/4/2026 4:55:59 PM"

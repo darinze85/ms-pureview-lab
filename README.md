@@ -22,7 +22,7 @@ Each topic file follows the same structure: **Concepts → Configuration → Ver
 | 12 | [Insider Risk Management](12-insider-risk-management.md) | 🟡 Data leaks policy scoped to the test user, pseudonymized, scoring started; signals waiting on audit |
 | 13 | [DSPM and AI data protection](13-dspm-ai-data-protection.md) | 🟡 Reports and all 13 recommendations reviewed, license gaps recorded; oversharing assessment on HR Team running |
 | 14 | [Compliance Manager](14-compliance-manager.md) | ✅ PCI DSS v4.0 assessment from a template, score reviewed, one action recorded as alternative implementation |
-| 15 | PowerShell reporting | Planned |
+| 15 | [PowerShell reporting](15-powershell-reporting.md) | ✅ Read-only CSV export of labels, label policies, DLP policies and rules from macOS (pwsh 7.7, browser sign-in), with a cleaned public copy |
 
 ## Environment
 
@@ -54,6 +54,7 @@ Not used: Teams DLP and Teams retention (the license has no Teams), and anything
 - Insider Risk Management: role groups, pseudonymization, tenant-level policy indicators, a Data leaks policy scoped to one user with priority content and sequence detection, and manual activity scoring
 - Data Security Posture Management (unified DSPM and DSPM for AI): posture metrics, objectives, remediation actions, licensing and pay-as-you-go gaps, and a scoped oversharing data risk assessment
 - Compliance Manager: assessments from regulation templates (PCI DSS v4.0), how the score is built, and recording improvement actions with honest implementation and test status
+- Read-only compliance reporting from macOS PowerShell: CSV exports of labels and DLP, with a private full copy and an automatically checked public copy
 - Testing classifiers in bulk with `Test-DataClassification` (Security & Compliance PowerShell), with positive and negative control files
 
 *(This list grows as topics are completed.)*
