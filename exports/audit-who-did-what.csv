@@ -1,0 +1,6 @@
+"CreationDateUTC","User","Operation","RecordType","Workload","File","Folder","TargetUser","TargetType","Permission","UserAgentFamily"
+"2026-12-05 15:49:51Z","daniel@blanny.us","FileUploaded","SharePointFileOperation","OneDrive","Audit-Test-Project-Orion.txt","Documents","","","","Browser"
+"2026-12-05 15:50:34Z","daniel@blanny.us","SharingInheritanceBroken","SharePointSharingOperation","OneDrive","Audit-Test-Project-Orion.txt","Documents/Audit-Test-Project-Orion.txt","","","","Browser"
+"2026-12-05 15:50:34Z","daniel@blanny.us","SharingSet","SharePointSharingOperation","OneDrive","Audit-Test-Project-Orion.txt","Documents/Audit-Test-Project-Orion.txt","[lab admin]","Member","<PermissionsGranted>Contribute</PermissionsGranted><MembersCanShareApplied>False</MembersCanShareApplied>","Browser"
+"2026-12-05 15:50:51Z","daniel@blanny.us","FileDownloaded","SharePointFileOperation","OneDrive","Audit-Test-Project-Orion.txt","Documents","","","","Browser"
+"2026-12-05 15:51:06Z","daniel@blanny.us","FileRecycled","SharePointFileOperation","OneDrive","Audit-Test-Project-Orion.txt","Documents","","","","Browser"

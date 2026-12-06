@@ -17,7 +17,7 @@ Each topic file follows the same structure: **Concepts → Configuration → Ver
 | 7 | [DLP alerts and investigation](07-dlp-alerts-investigation.md) | ✅ Closed: false positive (published test card numbers) tuned with a custom SIT exception, verified before/after with a regression check. ❌ No alert to triage (audit log kept turning off) |
 | 8 | [Retention labels and policies](08-retention-labels-policies.md) | 🟡 Retention label, label policy and retention policy (HR Team, retain only, no deletion) created. ⏳ Applying the label by hand is waiting on distribution |
 | 9 | [Records management](09-records-management.md) | 🟡 Record label (not regulatory, 1 day, disposition review) created and published to HR Team. ⏳ Labelling a file and the disposition review are waiting on distribution |
-| 10 | Audit investigations | Planned |
+| 10 | [Audit investigations](10-audit-investigations.md) | ✅ Who shared, downloaded and deleted a test file, answered from the unified audit log and exported. The Dec 4 test was never recorded (audit isn't retroactive). ⏳ Portal rerun queued |
 | 11 | [eDiscovery](11-ediscovery.md) | 🟡 Case, custodian, hold, KQL search (28 items) and export done; hold removal at cleanup |
 | 12 | [Insider Risk Management](12-insider-risk-management.md) | 🟡 Data leaks policy scoped to the test user, pseudonymized, scoring started; signals waiting on audit |
 | 13 | [DSPM and AI data protection](13-dspm-ai-data-protection.md) | 🟡 Reports and all 13 recommendations reviewed, license gaps recorded; oversharing assessment on HR Team running |
@@ -55,6 +55,7 @@ Not used: Teams DLP and Teams retention (the license has no Teams), and anything
 - Data Security Posture Management (unified DSPM and DSPM for AI): posture metrics, objectives, remediation actions, licensing and pay-as-you-go gaps, and a scoped oversharing data risk assessment
 - Compliance Manager: assessments from regulation templates (PCI DSS v4.0), how the score is built, and recording improvement actions with honest implementation and test status
 - Read-only compliance reporting from macOS PowerShell: CSV exports of labels and DLP, with a private full copy and an automatically checked public copy
+- Audit investigations: answering who shared, downloaded and deleted a file from the unified audit log with `Search-UnifiedAuditLog`, handling ingestion delay, and exporting a cleaned evidence CSV
 - Testing classifiers in bulk with `Test-DataClassification` (Security & Compliance PowerShell), with positive and negative control files
 
 *(This list grows as topics are completed.)*

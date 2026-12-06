@@ -64,17 +64,17 @@ try {
     foreach ($r in $recs | Sort-Object CreationDate) {
         $d = $r.AuditData | ConvertFrom-Json
         $target = if ($d.TargetUserOrGroupName) { " -> $(Mask $d.TargetUserOrGroupName)" } else { '' }
-        Note ("  {0:u}  {1,-28} by {2}{3}  ({4}, client IP {5})" -f $r.CreationDate.ToUniversalTime(), $r.Operations, (Mask $r.UserIds), $target, $d.Workload, $d.ClientIP)
+        Note ("  {0:u}  {1,-28} by {2}{3}  ({4}, client IP {5})" -f $r.CreationDate, $r.Operations, (Mask $r.UserIds), $target, $d.Workload, $d.ClientIP)
     }
     Note ""
     foreach ($q in $questions.Keys) {
         $hit = $recs | Where-Object { $_.Operations -in $questions[$q] } | Sort-Object CreationDate
         if ($hit) {
-            $answer = ($hit | ForEach-Object { "{0} at {1:HH:mm:ss} ({2})" -f (Mask $_.UserIds), $_.CreationDate.ToUniversalTime(), $_.Operations }) -join '; '
+            $answer = ($hit | ForEach-Object { "{0} at {1:HH:mm:ss} ({2})" -f (Mask $_.UserIds), $_.CreationDate, $_.Operations }) -join '; '
         } else { $answer = '(no record found)' }
         Note "$q  $answer"
     }
-    $recs | Select-Object CreationDate, UserIds, Operations, RecordType, AuditData | Export-Csv -NoTypeInformation -Path $csv
+    $recs | Select-Object CreationDate, UserIds, Operations, RecordType, AuditData | Export-Csv -Path $csv
     Note "Exported $($recs.Count) records to private/audit-investigation.csv"
     Note "Audit ingestion at end: $((Get-AdminAuditLogConfig).UnifiedAuditLogIngestionEnabled)  ($((Get-Date).ToUniversalTime().ToString('u')))"
 }
