@@ -1,6 +1,6 @@
 # 12 – Insider Risk Management
 
-**Status:** 🟡 Configured. A Data leaks policy scoped to the test user only, with pseudonymization on, and activity scoring started for him ✅. ⏳ No users, signals or alerts yet: Microsoft says scoring takes a few hours and alerts up to 24 hours, and this tenant's audit log isn't recording events (see Topic 10), which insider risk depends on.
+**Status:** ✅ Configured and in scope. A Data leaks policy scoped to the test user only, with pseudonymization on, and activity scoring started for him. On Dec 6 he appears on the Users tab (pseudonymized, severity *None*) with **0 alerts**, which is the expected result for the low-risk test activity he did (see below).
 **Date:** 2026-12-05
 
 ## Concepts
@@ -90,8 +90,10 @@ Not turned on:
 | Indicators saved | ✅ Still ticked after reloading the settings page |
 | Activity scoring started for the test user | ✅ "Scoring activity for 1 user", 5 days |
 | Admin can review alerts | ✅ Added to the role group; the role-only pages appeared |
-| Test user appears on the Users tab | ⏳ "It might take a few hours" |
-| Signals or an alert | ⏳ Up to 24 hours, and unlikely while the audit log isn't recording (Topic 10) |
+| Test user appears on the Users tab | ✅ Dec 6 00:50 UTC: 1 user, shown as `#Anonymized#…`, policy *Lab - Data leaks (Daniel)*, severity None |
+| Signals or an alert | ✅ 0 alerts, as expected: see *Why no alert* below |
+
+![Users tab: the test user in scope, pseudonymized, no alerts](screenshots/12-irm-users-in-scope.jpg)
 
 ### Policy health
 Right after creation the policy showed **1 recommendation**: *"Sequence trigger required indicators are not selected"*. It lists sequences such as *archive, then exfiltrate* and *download from third-party site, then exfiltrate*, whose indicators aren't turned on. The wizard had greyed those sequences out and shown only 3 as ticked, so the policy saved more sequences than the wizard showed.
@@ -110,8 +112,10 @@ Right after creation the policy showed **1 recommendation**: *"Sequence trigger 
 | Policy health: sequence indicators not selected | Not investigated: the wizard showed 3 sequences, the health check lists more | Recorded. Fix by editing the policy's sequences or turning on the indicators |
 | Clicking a radio button through its accessibility reference didn't select it | Not investigated | Clicked it by position instead |
 
-## Why there may be no signals
-Insider risk reads activity from the **unified audit log**. In this tenant the audit setting reads *on*, but no events are being recorded (Topic 10). Until that's fixed, the policy has nothing to score. That's the honest outcome for this topic: everything is configured, scoped and verified, and the signal review waits on audit.
+## Why no alert
+Insider risk reads activity from the **unified audit log**. When this topic was built (Dec 4) the log wasn't recording; by Dec 5 it was (Topic 10). Since then the test user's activity was one internal share, one download and one delete of a one-line file. That's ordinary behavior: nothing left the organization, nothing was labeled or sensitive, and there was no burst of downloads. A Data leaks policy is built to stay quiet on that, so **severity None and 0 alerts is the correct result**, not a fault.
+
+To make it alert in a lab, you'd need activity that looks like exfiltration: many downloads in a short time, sharing labeled or sensitive files outside the organization, or a DLP match at **High** severity as the trigger (Topic 5's policy reports Medium).
 
 ## Exit plan
 - Delete policy `Lab - Data leaks (Daniel)` (scoring for Daniel ends on its own after 5 days, on 2026-12-10).
@@ -124,5 +128,6 @@ Insider risk reads activity from the **unified audit log**. In this tenant the a
 - Pseudonymization should stay on. Analysts judge the behavior first, and the person only when it's warranted.
 - Scope a first policy to a pilot user or group, and use *Start scoring activity* to test without waiting for a trigger.
 - No audit, no insider risk. Check the audit pipeline before expecting alerts.
+- Zero alerts on ordinary activity is the policy working. Test with activity that actually looks risky.
 
 Not used: Teams indicators (no Teams), device and endpoint indicators (Topic 6 not done yet), analytics (an optional tenant-wide scan; not needed for one test user), and anything that needs Azure pay-as-you-go billing.

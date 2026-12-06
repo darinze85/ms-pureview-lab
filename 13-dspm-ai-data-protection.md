@@ -97,13 +97,14 @@ I chose it because it is **read-only** (it scans and reports, enforces nothing),
 | Posture, objectives, setup tasks and remediation actions read | ✅ |
 | Recommendations needing a license or billing I don't have recorded | ✅ Table above |
 | One recommendation applied | ✅ Custom assessment created, status **In progress** |
-| Assessment results | ⏳ Up to 48 hours |
+| Assessment results | ⏳ Dec 6 00:55 UTC (about 10 hours in): still *In progress, 0 sources completed*, 0 overshared items so far. The tenant's **default** assessment (top 100 sites, last 30 days) says its first results are due **Dec 9** |
 
 ## Troubleshooting
 
 | Problem | Cause | Fix |
 |---|---|---|
 | Classic DSPM for AI listed *Activate Microsoft Purview Audit* as a to-do, while the new DSPM marked it completed | Not investigated: the classic page shows its getting-started cards whatever the status | Used the new DSPM's Setup tasks as the source of truth (and PowerShell, Topic 1) |
+| Page shows *Item-level scan not setup: create or update your app credentials* | **Confirmed** by the page: item-level remediation needs an app registration with its own credentials | Not set up: it needs admin consent for an app, which the lab rules avoid. Site-level results don't need it |
 | *Go to assessments* opened the objectives page, not the assessment list | Not investigated | Opened the remediation plan, then *Create custom assessment* |
 | Item-level scan unavailable | **Confirmed** by the portal: needs app credentials | Ran source-level only; app registration not created |
 | The site picker lists full SharePoint URLs | **Confirmed:** that's the picker | Not screenshotted (the URLs contain the tenant name) |

@@ -1,6 +1,6 @@
 # 14 – Compliance Manager
 
-**Status:** ✅ One assessment created from a regulation template (PCI DSS v4.0), the score reviewed before and after, and one improvement action updated with an honest status and evidence notes. The score didn't move, and the write-up explains why.
+**Status:** ✅ One assessment created from a regulation template (PCI DSS v4.0), the score reviewed before and after, and one improvement action updated with an honest status and evidence notes. The score didn't move at first; after Microsoft's background recalculation it read 59% across all three assessments, and the write-up explains both.
 **Date:** 2026-12-05
 
 ## Concepts
@@ -107,14 +107,29 @@ Microsoft's guidance asks for an **Exchange mail flow rule that applies Office 3
 ### Why the score didn't move
 That's the expected result. Points are awarded only when the test status is **Passed**, and I didn't mark it Passed because the control isn't fully tested or tenant-wide. Marking it Passed would have added 9 points in a minute without changing anything in the tenant. That's what "the score is a learning tool, not a result" means in practice: the number is only as honest as the statuses behind it.
 
-The overall score also didn't include the new assessment's points right away. The score is recalculated in the background, so I recorded the starting point and didn't wait for it.
+The overall score also didn't include the new assessment's points right away. The score is recalculated in the background, so I recorded the starting point and rechecked later.
+
+### Recheck after recalculation (Dec 6, 00:55 UTC)
+| | Dec 5 15:02 | Dec 6 00:55 |
+|---|---|---|
+| Overall score | 64% (1,738 / 2,674) | **59% (13,629.7 / 22,728)** |
+| Your points | | 1,161.7 / 10,167 |
+| Microsoft-managed points | | 12,468 / 12,561 |
+| PCI DSS v4.0 assessment | 70%, 0 of 73 of your actions | **72%, 4 of 73** of your actions, 183 of 185 Microsoft actions |
+| Assessments list summary | *Complete, 0%, 0 of 0* | Correct: PCI 72%, Data Protection Baseline 62%, AI Baseline 64% |
+
+![Overall score after recalculation](screenshots/14-score-recalculated.jpg)
+
+What changed:
+- The score **went down** once the background job had counted all three assessments. A new assessment adds many more possible points than points earned, so the percentage drops. That's normal, and it's why a score is compared over time within the same set of assessments, not across additions.
+- 4 PCI actions moved to completed without anyone editing them. **Likely** Compliance Manager's automatic testing, which checks some technical actions against the tenant's configuration, picked up earlier lab work (labels, DLP, audit, retention). I didn't open each one to confirm. My manually updated action stayed *Partially tested* and earned nothing, as intended.
 
 ## Troubleshooting
 
 | Problem | Cause | Fix |
 |---|---|---|
-| The Assessments list shows the new assessment as *Complete, 0%, 0 of 0*, while its own page shows 70% and 73 actions | **Likely** the list's summary hasn't been calculated yet; Microsoft's baseline assessment shows the same *0 of 0* | Used the assessment page as the source of truth |
-| Overall score unchanged after adding a 4,300-point assessment | **Likely** background recalculation; not confirmed | Recorded; recheck in the final sweep |
+| The Assessments list shows the new assessment as *Complete, 0%, 0 of 0*, while its own page shows 70% and 73 actions | **Confirmed** on recheck: the summary is calculated later. On Dec 6 the list read 72%, 4 of 73 | Used the assessment page as the source of truth |
+| Overall score unchanged after adding a 4,300-point assessment | **Confirmed** on recheck: background recalculation. By Dec 6 00:55 the score read 59% of 22,728 points | Rechecked later (table above) |
 | Clicking an improvement action did nothing in the browser pane | **Confirmed:** the portal opens actions in a new tab, which the embedded browser blocks | Opened the action's URL in the same tab |
 | *Edit details* closes with the changes shown on the page but not saved | **Confirmed** by looking: the panel only stages changes; the page's **Save** stores them | Clicked **Save**; the green *saved* message confirms it |
 | Purview home shows 0% compliance posture, Compliance Manager shows 64% | Not investigated: different measures | Used Compliance Manager's score |

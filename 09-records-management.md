@@ -1,6 +1,6 @@
 # 09 – Records management
 
-**Status:** 🟡 Configured, waiting on distribution. Record label with a disposition review created and published to HR Team ✅. ⏳ Labelling a file as a record, showing what the user can no longer do, and the disposition review are waiting on the label to reach the site (none available at 19:20 UTC)
+**Status:** 🟡 Record label created, published and **tested** ✅: a member labelled a file as a record, and editing, deleting and removing the label were all blocked. ⏳ The disposition review needs the 1-day period plus Microsoft's background job (up to 7 days)
 **Date:** 2026-12-04
 
 ## Concepts
@@ -85,6 +85,26 @@ Still to do once the label shows up (as the HR Team owner; Daniel only has read 
 3. As the owner, check what an admin for the site can still do (change the label).
 4. After the 1-day period plus the background job, open **Disposition**, review the item, and approve disposal. Record the proof of disposition.
 
+### Item test (Dec 6, as daniel@blanny.us, a member who isn't an owner)
+First the access had to be fixed: the site gave group members read-only rights (see [Topic 8](08-retention-labels-policies.md#troubleshooting)).
+
+| Time (UTC) | Action | Result |
+|---|---|---|
+| 01:36:00 | Uploaded `Lab-Record-Test.txt` | Got `Lab - Retain 1 year` from the library default (Topic 8) |
+| 01:36 | Details pane → **Apply label** → `Lab - HR Record` | ✅ Applied. **Record status: Locked**, and a lock icon appears next to the file name |
+| 01:36:43 | Edit the file | ❌ Blocked: *"The label that's applied to this item prevents it from being edited or deleted."* |
+| 01:36:43 | Delete the file | ❌ Blocked, same message |
+| 01:36:43 | Remove the label (set it to none) | ❌ Blocked, same message. The label still reads `Lab - HR Record`, version still 1.0 |
+| 01:37 | Delete from the library page (… → Delete → Delete) | ❌ *"1 item wasn't deleted. This operation has been disabled by policy"* |
+
+Edit, delete and label removal were tried through SharePoint's REST API from the signed-in browser session (same permissions as the page); the last delete went through the page so the user-facing message could be captured.
+
+![Choosing the record label](screenshots/09-label-picker.jpg)
+![Record status: Locked](screenshots/09-record-locked.jpg)
+![Delete blocked by policy](screenshots/09-record-delete-blocked.jpg)
+
+Compare with Topic 8: with a retain-only label the same user could edit and delete the file. **The record label is what changes what the user can do.**
+
 ## Verification
 
 | Check | Result |
@@ -94,9 +114,10 @@ Still to do once the label shows up (as the HR Team owner; Daniel only has read 
 | Label published to HR Team only | ✅ Label policy details, 19:19 |
 | Preservation lock off | ✅ "No" |
 | Disposition page accessible to the reviewer | ✅ ~19:12 |
-| Label available in HR Team | ⏳ Not yet at 19:20 |
-| File labelled as a record | ⏳ Waiting on the label |
-| What a user can no longer do (edit, delete, remove label) | ⏳ Waiting on the label |
+| Label available in HR Team | ✅ Dec 5 (`GetAvailableTagsForSite`), and in the details pane on Dec 6 |
+| File labelled as a record | ✅ Dec 6 01:36, Record status **Locked** |
+| What a user can no longer do (edit, delete, remove label) | ✅ All three blocked for a non-owner member |
+| Owner can still change the label | ⏳ Not tested (needs an admin sign-in); planned at cleanup, as it's also how the record is released |
 | Disposition review completed | ⏳ Needs a labelled item plus the retention period and the background job |
 
 ## Troubleshooting
@@ -115,7 +136,7 @@ Records are the feature most likely to **block cleanup**: a site can't be delete
 - **1-day period with disposition review**, so a labelled test file can be disposed of within days.
 - **Preservation lock off** on the label policy.
 
-Removal order is in the lab exit plan: dispose of (or have an admin remove the label from) every record first, then remove the label policy, then the label, and only then delete HR Team.
+The test record is `Lab-Record-Test.txt` in HR Team → Documents (labelled Dec 6 01:36 UTC). Removal order is in the lab exit plan: dispose of (or have an admin remove the label from) every record first, then remove the label policy, then the label, and only then delete HR Team.
 
 ## Takeaways
 - A record label is a retention label plus "mark as record". The difference shows up in what users can no longer do, which is the point of the test.

@@ -1,6 +1,6 @@
 # 08 – Retention labels and policies
 
-**Status:** 🟡 Configured, waiting on distribution. Retention label, label policy and retention policy created and read back ✅. ⏳ Applying the label by hand and the library default label are waiting on distribution: at 19:05 UTC the HR Team site had no labels available yet
+**Status:** ✅ Retention label, label policy and retention policy created and read back. On Dec 6 the label was set as the HR Team **library default**, a test file picked it up automatically on upload, was edited, and was deleted by the test user. ⏳ Checking the Preservation Hold library needs a site admin (it's hidden from members)
 **Date:** 2026-12-04
 
 ## Concepts
@@ -94,6 +94,24 @@ Still to do once the label shows up (as the site owner, since Daniel is read-onl
 
 Rerun `check-retention.ps1` for that recheck: `DistributionStatus` should change from `Pending` to `Success`.
 
+### 5. Item test (Dec 6)
+By Dec 5 both labels were available in HR Team (`GetAvailableTagsForSite`), and per-policy PowerShell showed the label and retention policies as **Success** (Topic 15). The test user still got 403 on upload. The cause was the site's permission setup, not the labels (see Troubleshooting): the HR Team group's members were mapped to the site's **Visitors** group. After fixing that as the site owner:
+
+| Time (UTC) | Who | Action | Result |
+|---|---|---|---|
+| Before 01:35 | Lab admin (site owner) | Documents → Library settings → **Apply label to items in this list or library** → `Lab - Retain 1 year`, existing items **not** relabelled | Saved. Read back from SharePoint: the library's default label has `BlockDelete True`, `BlockEdit False` |
+| 01:35:26 | daniel@blanny.us | Uploaded `Lab-Retention-Test.txt` | The file got **Lab - Retain 1 year** automatically at 01:35:27, with no action by the user |
+| 01:35:41 | daniel@blanny.us | Edited the file | ✅ Allowed (version 2.0). A retain-only label doesn't lock content |
+| 01:35:42 | daniel@blanny.us | Deleted the file | **Allowed**: it went to the site recycle bin, still labelled |
+| 01:36 | daniel@blanny.us | Looked for the Preservation Hold library | Not visible to him (404). It's shown only to site collection admins |
+
+![Library default retention label](screenshots/08-library-default-label.jpg)
+![A new upload gets the default label](screenshots/08-default-label-on-upload.jpg)
+
+What it shows:
+- A **library default label** is the low-effort way to retain everything in one place: users don't have to choose anything.
+- A **retention label is not a record**. The user could still edit and delete. Retention works underneath: SharePoint keeps a copy (in the Preservation Hold library) for the retention period, so the deletion doesn't destroy the evidence. To stop deletion itself, use a record label (Topic 9).
+
 ## Verification
 
 | Check | Result |
@@ -104,10 +122,11 @@ Rerun `check-retention.ps1` for that recheck: `DistributionStatus` should change
 | Nothing set to delete content automatically | ✅ Label: deactivate at end. Policy: do nothing at end |
 | Preservation lock off on both policies | ✅ "No" |
 | Policies distributed to HR Team | ⏳ `DistributionStatus Pending` at 19:05 (portal) and 19:08 (PowerShell), no errors |
-| Label available in the HR Team site | ⏳ Not yet at 19:05 |
-| Label applied by hand to a file | ⏳ Waiting on the label |
-| Library default label | ⏳ Waiting on the label |
-| Retained copies kept in the Preservation Hold library | ⏳ Not tested yet |
+| Label available in the HR Team site | ✅ Dec 5 (`GetAvailableTagsForSite`) |
+| Label applied to a file | ✅ Dec 6 01:35, automatically from the library default; the label picker also offered it by hand (Topic 9) |
+| Library default label | ✅ Set Dec 6 by the site owner; a new upload got it |
+| Edit and delete as a member | ✅ Both allowed, as expected for a retain-only label |
+| Retained copies kept in the Preservation Hold library | ⏳ Needs a site admin to look; the library is hidden from members |
 
 ## Troubleshooting
 
@@ -116,12 +135,20 @@ Rerun `check-retention.ps1` for that recheck: `DistributionStatus` should change
 | Wizard's end-of-period action defaulted to *Delete items automatically* | **Confirmed:** that's the wizard's default for "retain for a specific period" | Changed to *Do nothing*. Always read this step before finishing: a 1-year policy with the default would start deleting HR content after a year |
 | "New retention policy" wasn't visible | **Confirmed:** in a narrow browser window the toolbar moves some commands under **…** | Opened it from the … menu |
 | No label to apply in HR Team | **Expected:** the label policy was minutes old; publishing to SharePoint takes up to a day | Recheck later. Not a failure |
-| Daniel couldn't upload to HR Team (403) | **Confirmed:** Daniel's permissions on the site are read-only (visitor) | Do the item test as the site owner, or add Daniel as a member. I didn't change membership, because HR Team also scopes the Topic 5 DLP policy |
+| Daniel couldn't upload to HR Team (403), on Dec 4 and still on Dec 5 after being added to the Microsoft 365 group as a member | **Confirmed** by reading the site groups: the group's **members** claim was in the SharePoint group *HR Team Visitors* (read), and *HR Team Members* (edit) was empty. Group membership only gave read access. A new sign-in wouldn't change it | As the site owner, moved the members claim from *HR Team Visitors* to *HR Team Members* (Dec 6). Daniel could upload right after signing in again. Check site group mapping, not just group membership, when a member gets 403 |
+| A member deleted a file that had a retention label with `BlockDelete True` | Not investigated. **Likely** the tenant's records management setting that lets users delete items with a retain-only label (the item is then kept in the Preservation Hold library). I didn't open that setting | Recorded. The record label (Topic 9) is what blocks deletion |
 | Retention policy can't target a single library | **Confirmed:** SharePoint retention policies work at the site level | Policy on the site, plus the label as the library default |
+
+## Exit plan
+- Remove the library default label (Library settings → Apply label → None) before removing the label policy.
+- `Lab-Retention-Test.txt` is in the HR Team recycle bin, still labelled; let it go with the site.
+- Undo the permission fix: move the HR Team members claim back from *HR Team Members* to *HR Team Visitors* if the site is kept (or delete HR Team at the end).
+- Policies and label: see the lab exit order (records first, then retention, then HR Team).
 
 ## Takeaways
 - Use a **retention policy** for a baseline across a whole location, and **retention labels** for exceptions on specific items or libraries.
 - Retention is scheduled, not instant. Record the time of every change and plan a recheck, instead of reading "nothing yet" as a failure.
 - Read the end-of-period step: the wizard defaults to deletion.
 - Leave preservation lock off unless a regulation requires it. Once on, even an admin can't remove the policy.
-- Check who can actually write to the target site before planning a user test.
+- Check who can actually write to the target site before planning a user test, and check the **site group mapping**, not just the Microsoft 365 group.
+- A retention label keeps a copy; it doesn't stop the user. If the item itself must not change, it needs a record label.

@@ -15,13 +15,13 @@ Each topic file follows the same structure: **Concepts → Configuration → Ver
 | 5 | [DLP for Exchange, SharePoint and OneDrive](05-dlp-exchange-sharepoint-onedrive.md) | ✅ Simulated, then enforced: external email with card numbers blocked, OneDrive policy tip and override with justification. ❌ Email override not verified (no Outlook policy tip) |
 | 6 | Endpoint DLP | Skipped for now (will come back to it) |
 | 7 | [DLP alerts and investigation](07-dlp-alerts-investigation.md) | ✅ Closed: false positive (published test card numbers) tuned with a custom SIT exception, verified before/after with a regression check. ❌ No alert to triage (audit log kept turning off) |
-| 8 | [Retention labels and policies](08-retention-labels-policies.md) | 🟡 Retention label, label policy and retention policy (HR Team, retain only, no deletion) created. ⏳ Applying the label by hand is waiting on distribution |
-| 9 | [Records management](09-records-management.md) | 🟡 Record label (not regulatory, 1 day, disposition review) created and published to HR Team. ⏳ Labelling a file and the disposition review are waiting on distribution |
-| 10 | [Audit investigations](10-audit-investigations.md) | ✅ Who shared, downloaded and deleted a test file, answered from the unified audit log and exported. The Dec 4 test was never recorded (audit isn't retroactive). ⏳ Portal rerun queued |
-| 11 | [eDiscovery](11-ediscovery.md) | 🟡 Case, custodian, hold, KQL search (28 items) and export done; hold removal at cleanup |
-| 12 | [Insider Risk Management](12-insider-risk-management.md) | 🟡 Data leaks policy scoped to the test user, pseudonymized, scoring started; signals waiting on audit |
-| 13 | [DSPM and AI data protection](13-dspm-ai-data-protection.md) | 🟡 Reports and all 13 recommendations reviewed, license gaps recorded; oversharing assessment on HR Team running |
-| 14 | [Compliance Manager](14-compliance-manager.md) | ✅ PCI DSS v4.0 assessment from a template, score reviewed, one action recorded as alternative implementation |
+| 8 | [Retention labels and policies](08-retention-labels-policies.md) | 🟡 Retention label, label policy and retention policy (HR Team, retain only, no deletion) created; library default label set, and a test file was labelled on upload, edited and deleted by a member (retain-only doesn't block). Site permission fault found and fixed |
+| 9 | [Records management](09-records-management.md) | 🟡 Record label (not regulatory, 1 day, disposition review) created and published; a member's edit, delete and label removal on the record were all blocked. ⏳ Disposition review after the period and background job |
+| 10 | [Audit investigations](10-audit-investigations.md) | ✅ Who shared, downloaded and deleted a test file, answered from the unified audit log and exported. The Dec 4 test was never recorded (audit isn't retroactive). Portal reruns show why searches miss: run too early, or a partial ObjectId |
+| 11 | [eDiscovery](11-ediscovery.md) | 🟡 Case, custodian, hold, KQL search (28 items) and export done; hold removal requested but stuck in PendingDeletion (never deployed), support case if it stays |
+| 12 | [Insider Risk Management](12-insider-risk-management.md) | ✅ Data leaks policy scoped to the test user, pseudonymized; user in scope with 0 alerts, as expected for low-risk activity |
+| 13 | [DSPM and AI data protection](13-dspm-ai-data-protection.md) | 🟡 Reports and all 13 recommendations reviewed, license gaps recorded; oversharing assessment on HR Team still running (up to 48 h) |
+| 14 | [Compliance Manager](14-compliance-manager.md) | ✅ PCI DSS v4.0 assessment from a template, score reviewed, one action recorded as alternative implementation; score rechecked after recalculation (59%) |
 | 15 | [PowerShell reporting](15-powershell-reporting.md) | ✅ Read-only CSV export of labels, label policies, DLP policies and rules from macOS (pwsh 7.7, browser sign-in), with a cleaned public copy |
 
 ## Environment

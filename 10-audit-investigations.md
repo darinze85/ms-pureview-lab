@@ -1,6 +1,6 @@
 # 10 – Audit investigations
 
-**Status:** ✅ All three questions answered from the unified audit log: **who shared, who downloaded and who deleted** a test file, with times to the second, exported to CSV. The audit fault carried from Topics 1 and 7 had cleared by Dec 5, but the first test (Dec 4) was never recorded. ⏳ The portal search returned 0 the first time; a rerun is queued.
+**Status:** ✅ All three questions answered from the unified audit log: **who shared, who downloaded and who deleted** a test file, with times to the second, exported to CSV. The audit fault carried from Topics 1 and 7 had cleared by Dec 5, but the first test (Dec 4) was never recorded. The portal searches confirmed two lessons: a search that runs before ingestion returns nothing, and a partial ObjectId doesn't match a SharePoint file's URL.
 **Date:** 2026-12-05
 
 ## Concepts
@@ -86,9 +86,15 @@ Same question in the portal: **ObjectId** `Audit-Test-Project-Orion`, Dec 4 00:0
 | Search | Created (UTC) | Result |
 |---|---|---|
 | *Topic 10 - Audit-Test-Project-Orion* | 15:52 | Queued for over an hour, then **Completed, 0 results** (ran 2 min 46 s) |
-| *Topic 10 - Orion (rerun)* | Dec 6 00:02 | ⏳ Queued |
+| *Topic 10 - Orion (rerun)* | Dec 6 00:02 | **Completed, 2 results**, both the admin's own *AuditSearch* records for the first search, none of the file records |
 
-The first portal search was created one minute after the test, so it most likely ran before the events had arrived (it doesn't re-run later). PowerShell showed the same records were there by 16:10 for the share and by the rerun for the rest.
+![Portal rerun: only the AuditSearch records matched (user column blurred)](screenshots/10-portal-rerun-results.jpg)
+
+The rerun explained both portal results:
+- The two records are *Audit Search Created* (15:52) and *Audit Search Completed* (**15:55**) for the first search. So the first search finished at 15:55, before PowerShell first saw the share (16:10). It ran too early, and a portal search doesn't re-run later.
+- The rerun still missed the five file records, which PowerShell had found by then. The **ObjectId** filter was given only part of the file name. The AuditSearch records matched because their item *is* the search name, which contains that text. The SharePoint records' ObjectId is the file's **full URL**, which the partial value didn't match.
+
+The lesson for the portal: filter on the full file URL (or search by user and activity and then narrow), and check what a hit actually is before reading the count as an answer.
 
 ## Verification
 
@@ -98,7 +104,7 @@ The first portal search was created one minute after the test, so it most likely
 | Records arriving | ✅ 100+ in 24 hours (15:30); this test's 5 records found |
 | Who shared, downloaded, deleted | ✅ All three, to the second |
 | Results exported | ✅ Cleaned CSV in the repo, full CSV private |
-| Same answer in the portal | ⏳ First search 0 (ran too early), rerun queued |
+| Same answer in the portal | ⚠️ No: first search ran too early (completed 15:55, confirmed); rerun matched only AuditSearch records (partial ObjectId). PowerShell is the answer of record |
 | Topic 1 carry-over: Daniel's own audit search as Audit Reader | ⏳ Not repeated; his access to the Audit page was confirmed in Topic 1 |
 
 ## Troubleshooting
@@ -110,7 +116,8 @@ The first portal search was created one minute after the test, so it most likely
 | Share appeared after ~20 min, download and delete much later | **Confirmed** by the passes above: events arrive separately, not as a batch | Search repeatedly; don't conclude "it didn't happen" from one early search |
 | A `Search-UnifiedAuditLog` call hung for over 40 minutes; the script's time limit couldn't stop it | **Confirmed** by watching: no output after 16:10, process still running. The limit is checked only between searches | Stopped it with Ctrl-C and reran with no waiting (`-MaxMinutes 0`). A per-call timeout would need a background job |
 | Times printed 5 hours late (e.g. 20:02 instead of 15:02) | **Confirmed:** `CreationDate` is already UTC, and the script converted it again as if it were local time | Removed the second conversion |
-| Portal search sat in *Queued* for over an hour, then returned 0 | **Likely** the job ran before the events were ingested. Not confirmed | Reran the portal search later; PowerShell gave the answer meanwhile |
+| Portal search sat in *Queued* for over an hour, then returned 0 | **Confirmed** by the rerun: its *Audit Search Completed* record is 15:55, before the events were ingested (~16:10) | Reran later; PowerShell gave the answer meanwhile |
+| Portal rerun returned 2 hits, neither about the file | **Confirmed:** both were the admin's own *AuditSearch* records; a partial ObjectId matched the search name, not the file's full URL | Use the full file URL in ObjectId, or filter by user and activity; check what each hit is |
 | Portal end date can't be set to tomorrow | **Confirmed:** future dates are disabled in the picker | Used today's date with end time 23:30 |
 | Portal search list shows the searching admin's full address | **Confirmed** by looking | Results-list screenshots not saved unblurred |
 

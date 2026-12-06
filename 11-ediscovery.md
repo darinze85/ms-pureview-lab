@@ -1,6 +1,6 @@
 # 11 – eDiscovery (case, custodian, hold, search, export)
 
-**Status:** 🟡 Case, custodian, hold, search and export done ✅. ⏳ The hold's deployment status still reads *Pending* (Microsoft says up to a few hours); removing the hold and recording it is part of the final cleanup.
+**Status:** 🟡 Case, custodian, hold, search and export done ✅. Hold removal started on Dec 6 and is recorded below. ⏳ The hold is stuck in *PendingDeletion*: it never finished deploying, so it isn't preserving anything, but it can't be deleted until Microsoft's back end releases it.
 **Date:** 2026-12-05
 
 ## Scenario
@@ -105,7 +105,7 @@ The packages stay in the case for download. I didn't commit them to this repo: a
 | Hold on the custodian's mailbox and OneDrive | ✅ Enabled, portal shows **On**; ⏳ `DistributionStatus` still *Pending* at 08:14 |
 | Search with a query returns the test data | ✅ 28 items (25 mail, 3 OneDrive), same in PowerShell and the portal |
 | Export | ✅ Completed 08:25:52, three packages (items, PST, report) |
-| Hold removed and recorded | ⏳ In the final cleanup, once the hold has finished deploying |
+| Hold removed and recorded | 🟡 Removal requested Dec 6 00:07 UTC with [`scripts/remove-hold.ps1`](scripts/remove-hold.ps1). At 01:08 the policy was still listed: *Mode PendingDeletion*, *DistributionStatus Error*. Recheck; open a support case if it's still there after a day |
 
 The 28 items match what the DLP topics sent: the test emails in Daniel's mailbox (including sent items and DLP notifications that quote the subject) and the three test files in his OneDrive. **4 unindexed** items are counted separately; unindexed items (for example, file types Purview can't read, or files over the size limit) can't be matched by keywords and are exported only if you ask for them.
 
@@ -119,11 +119,15 @@ The 28 items match what the DLP topics sent: the test emails in Daniel's mailbox
 | Checking role membership with `Get-RoleGroupMember` said "not a member" when the admin was one | Not investigated; the member list didn't return a matching UPN | Try `Add-RoleGroupMember` and treat "already a member" as success |
 | The PowerShell search didn't appear in the case's Searches tab | **Confirmed** by looking: the new eDiscovery page lists only searches created there | Created the same search in the portal for screenshots and export |
 | Hold `DistributionStatus`: *PolicySyncTimeout*, then *Pending* | **Confirmed** by Microsoft's message: deployment can take a few hours | Waited; checked again in the final cleanup |
+| `Remove-CaseHoldPolicy`: *"Policy … failed to be deployed … retry the policy operation after some time"* (Dec 6 00:07) | **Confirmed** by the before-reading: the hold itself had never deployed (*DistributionStatus Error*). The delete request was accepted anyway and put the policy in *PendingDeletion* | Retried later, below |
+| `-ForceDeletion`: *"A case hold policy that contains rules can't be force deleted"* | **Confirmed:** force deletion needs the rule removed first | Tried to remove the rule first |
+| `Remove-CaseHoldRule`: *"We cannot remove rule … since it is already in pending deletion state"* | **Confirmed:** the rule was already being deleted along with the policy, so it can't be removed by hand, and the policy can't be force deleted while the rule exists. Nothing more can be done from PowerShell | Waited; the script retried every minute for 30 minutes without success |
+| `Set-CaseHoldPolicy -RetryDistribution` had no effect | **Confirmed** by Microsoft's message: if it's been more than 2 hours since the distribution timeout, contact support | Recorded. Next step is a support case if the policy is still listed after 24 hours |
 | eDiscovery showed 0 cases in the browser | **Confirmed:** the browser was signed in as the test user, who has no eDiscovery role | Signed in as the admin |
 
 ## Exit plan
 Holds override retention and block deletion, so the order matters:
-1. Remove the hold: `Remove-CaseHoldPolicy -Identity 'Lab - Topic 11 hold (Daniel)' -Confirm:$false`, and confirm it's gone (holds can take up to a day to release).
+1. Remove the hold: `Remove-CaseHoldPolicy -Identity 'Lab - Topic 11 hold (Daniel)' -Confirm:$false`, and confirm it's gone (holds can take up to a day to release). **Done Dec 6 00:07 UTC; still PendingDeletion at 01:08.** Recheck with `Get-CaseHoldPolicy -Case 'Lab - Topic 11 card data investigation'`; if it's still listed after 24 hours, open a support case. The case can't be deleted until the hold is gone.
 2. Delete the searches and the export.
 3. Close, then delete the case.
 4. Remove the admin from eDiscovery Manager.
@@ -133,6 +137,6 @@ Holds override retention and block deletion, so the order matters:
 - Search counts first, export second. Statistics are cheap and tell you whether the query is too broad before you package anything.
 - Check unindexed items. Keyword searches can't see them, and "no results" isn't proof of nothing.
 - The new eDiscovery page and PowerShell don't fully see each other's searches; pick one per case, or expect to duplicate.
-- A hold is the hardest thing to clean up in a tenant, so it goes first in the exit plan.
+- A hold is the hardest thing to clean up in a tenant, so it goes first in the exit plan. Here a hold that never deployed couldn't be deleted either: check a hold's deployment status right after you create it, not at cleanup time.
 
 Not used: Teams (no Teams in the license), review sets and Premium analytics beyond what the brief asks for, and anything that needs Azure pay-as-you-go billing.
